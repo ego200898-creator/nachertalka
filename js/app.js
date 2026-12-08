@@ -4,6 +4,8 @@
 
   let state = loadState();
   let activeModuleId = modules.length ? modules[0].id : null;
+  let activeTab = "theory"; // 'theory' | 'diagrams' | 'practice' | 'quiz'
+  let activeTheorySubTab = 0;
 
   function loadState() {
     try {
@@ -18,7 +20,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {
-      // Игнорируем ошибку квоты хранилища
+      // Игнорируем ошибку хранилища
     }
   }
 
@@ -56,6 +58,8 @@
 
       btn.addEventListener("click", () => {
         activeModuleId = mod.id;
+        activeTab = "theory";
+        activeTheorySubTab = 0;
         renderSidebar();
         renderModule(mod);
         document.getElementById("sidebar").classList.remove("open");
@@ -68,34 +72,119 @@
     updateOverallProgress();
   }
 
-  function renderModule(mod) {
-    const container = document.getElementById("lesson-container");
-    container.innerHTML = "";
+  function switchTab(mod, tabName) {
+    activeTab = tabName;
+    renderModule(mod);
+    const tabsEl = document.querySelector(".tabs-bar");
+    if (tabsEl) {
+      const y = tabsEl.getBoundingClientRect().top + window.scrollY - 16;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    }
+  }
 
-    // 1. Шапка модуля
-    const header = document.createElement("section");
-    header.className = "lesson-header";
-    header.innerHTML = `
-      <span class="lesson-tag">Модуль ${mod.id}</span>
-      <h2>${mod.title}</h2>
-      <p class="lesson-lead">${mod.lead}</p>
-    `;
-    container.appendChild(header);
+  function renderFooterNav(container, mod, prevConfig, nextConfig) {
+    const nav = document.createElement("div");
+    nav.className = "tab-footer-nav";
 
-    // 2. Блоки подробной теории
-    mod.theorySections.forEach((sec) => {
-      const card = document.createElement("section");
-      card.className = "theory-card";
-      card.innerHTML = `<h3>${sec.heading}</h3>${sec.html}`;
-      container.appendChild(card);
+    if (prevConfig) {
+      const prevBtn = document.createElement("button");
+      prevBtn.className = "btn-tab-nav";
+      prevBtn.textContent = `← ${prevConfig.label}`;
+      prevBtn.addEventListener("click", prevConfig.onClick);
+      nav.appendChild(prevBtn);
+    } else {
+      nav.appendChild(document.createElement("div"));
+    }
+
+    if (nextConfig) {
+      const nextBtn = document.createElement("button");
+      nextBtn.className = "btn-tab-nav primary";
+      nextBtn.textContent = `${nextConfig.label} →`;
+      nextBtn.addEventListener("click", nextConfig.onClick);
+      nav.appendChild(nextBtn);
+    }
+
+    container.appendChild(nav);
+  }
+
+  function renderTheoryTab(body, mod) {
+    const sections = mod.theorySections || [];
+    if (!sections.length) return;
+
+    if (activeTheorySubTab >= sections.length) {
+      activeTheorySubTab = 0;
+    }
+
+    // Панель подвкладок теории
+    const subBar = document.createElement("div");
+    subBar.className = "subtabs-bar";
+
+    sections.forEach((sec, idx) => {
+      const pill = document.createElement("button");
+      pill.className = `subtab-btn ${idx === activeTheorySubTab ? "active" : ""}`;
+      pill.textContent = sec.tabTitle || sec.heading;
+      pill.addEventListener("click", () => {
+        activeTheorySubTab = idx;
+        renderModule(mod);
+      });
+      subBar.appendChild(pill);
     });
 
-    // 3. Интерактивные чертежи (эпюры)
-    mod.diagrams.forEach((diag) => {
-      window.DrawEngine.mountInteractive(container, diag);
+    body.appendChild(subBar);
+
+    // Активная карточка теории
+    const currentSec = sections[activeTheorySubTab];
+    const card = document.createElement("section");
+    card.className = "theory-card";
+    card.innerHTML = `<h3>${currentSec.heading}</h3>${currentSec.html}`;
+    body.appendChild(card);
+
+    // Навигация по подразделам теории или переход ко вкладке эпюров
+    const prevCfg =
+      activeTheorySubTab > 0
+        ? {
+            label: "Предыдущий раздел теории",
+            onClick: () => {
+              activeTheorySubTab--;
+              renderModule(mod);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          }
+        : null;
+
+    const nextCfg =
+      activeTheorySubTab < sections.length - 1
+        ? {
+            label: `Далее: ${sections[activeTheorySubTab + 1].tabTitle || "Следующий раздел"}`,
+            onClick: () => {
+              activeTheorySubTab++;
+              renderModule(mod);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          }
+        : {
+            label: "Перейти к интерактивным эпюрам",
+            onClick: () => switchTab(mod, "diagrams")
+          };
+
+    renderFooterNav(body, mod, prevCfg, nextCfg);
+  }
+
+  function renderDiagramsTab(body, mod) {
+    (mod.diagrams || []).forEach((diag) => {
+      window.DrawEngine.mountInteractive(body, diag);
     });
 
-    // 4. Алгоритм решения задач
+    renderFooterNav(
+      body,
+      mod,
+      { label: "Назад к теории", onClick: () => switchTab(mod, "theory") },
+      { label: "Алгоритмы и примеры задач", onClick: () => switchTab(mod, "practice") }
+    );
+  }
+
+  function renderPracticeTab(body, mod) {
+    // 1. Алгоритм-шпаргалка
     if (mod.algorithm) {
       const algoCard = document.createElement("section");
       algoCard.className = "theory-card";
@@ -114,10 +203,41 @@
         <p>${mod.algorithm.intro}</p>
         <ol class="algo-list">${itemsHtml}</ol>
       `;
-      container.appendChild(algoCard);
+      body.appendChild(algoCard);
     }
 
-    // 5. Интерактивный тест с проверкой и объяснениями
+    // 2. Разобранные примеры задач
+    if (mod.workedExamples && mod.workedExamples.length) {
+      const exCard = document.createElement("section");
+      exCard.className = "theory-card";
+      exCard.innerHTML = `<h3>Разбор типовых задач с решением</h3>`;
+
+      mod.workedExamples.forEach((ex, idx) => {
+        const box = document.createElement("div");
+        box.className = "example-box";
+        box.innerHTML = `
+          <div class="example-header">
+            <span class="example-badge">Задача ${idx + 1}</span>
+            <div class="example-title">${ex.title}</div>
+          </div>
+          <div class="example-condition"><strong>Условие:</strong> ${ex.condition}</div>
+          <div class="example-solution">${ex.solutionHtml}</div>
+        `;
+        exCard.appendChild(box);
+      });
+
+      body.appendChild(exCard);
+    }
+
+    renderFooterNav(
+      body,
+      mod,
+      { label: "Назад к эпюрам", onClick: () => switchTab(mod, "diagrams") },
+      { label: "Пройти тест по модулю", onClick: () => switchTab(mod, "quiz") }
+    );
+  }
+
+  function renderQuizTab(body, mod) {
     const quizCard = document.createElement("section");
     quizCard.className = "quiz-card";
     quizCard.innerHTML = `
@@ -215,7 +335,70 @@
       }
     });
 
-    container.appendChild(quizCard);
+    body.appendChild(quizCard);
+
+    renderFooterNav(
+      body,
+      mod,
+      { label: "Назад к алгоритмам и задачам", onClick: () => switchTab(mod, "practice") },
+      null
+    );
+  }
+
+  function renderModule(mod) {
+    const container = document.getElementById("lesson-container");
+    container.innerHTML = "";
+
+    // 1. Шапка модуля
+    const header = document.createElement("section");
+    header.className = "lesson-header";
+    header.innerHTML = `
+      <span class="lesson-tag">Модуль ${mod.id}</span>
+      <h2>${mod.title}</h2>
+      <p class="lesson-lead">${mod.lead}</p>
+    `;
+    container.appendChild(header);
+
+    // 2. Панель вкладок
+    const tabsBar = document.createElement("div");
+    tabsBar.className = "tabs-bar";
+
+    const tabsConfig = [
+      { id: "theory", label: "Теория", count: mod.theorySections.length },
+      { id: "diagrams", label: "Эпюры (шаги)", count: mod.diagrams.length },
+      {
+        id: "practice",
+        label: "Алгоритмы и задачи",
+        count: (mod.workedExamples || []).length
+      },
+      { id: "quiz", label: "Тест", count: mod.quiz.length }
+    ];
+
+    tabsConfig.forEach((t) => {
+      const btn = document.createElement("button");
+      btn.className = `tab-btn ${activeTab === t.id ? "active" : ""}`;
+      btn.innerHTML = `<span>${t.label}</span><span class="tab-badge">${t.count}</span>`;
+      btn.addEventListener("click", () => switchTab(mod, t.id));
+      tabsBar.appendChild(btn);
+    });
+
+    container.appendChild(tabsBar);
+
+    // 3. Контент выбранной вкладки
+    const tabBody = document.createElement("div");
+    tabBody.className = "tab-body";
+
+    if (activeTab === "theory") {
+      renderTheoryTab(tabBody, mod);
+    } else if (activeTab === "diagrams") {
+      renderDiagramsTab(tabBody, mod);
+    } else if (activeTab === "practice") {
+      renderPracticeTab(tabBody, mod);
+    } else if (activeTab === "quiz") {
+      renderQuizTab(tabBody, mod);
+    }
+
+    container.appendChild(tabBody);
   }
 
   // Мобильное меню
