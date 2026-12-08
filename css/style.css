@@ -233,9 +233,9 @@ body {
 }
 
 .content-container {
-  max-width: 920px;
+  max-width: 940px;
   margin: 0 auto;
-  padding: 32px 28px 80px;
+  padding: 28px 28px 80px;
 }
 
 /* Шапка урока */
@@ -243,8 +243,8 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 28px 32px;
-  margin-bottom: 24px;
+  padding: 24px 28px;
+  margin-bottom: 18px;
   box-shadow: var(--shadow);
   border-top: 5px solid var(--primary-bright);
 }
@@ -263,15 +263,142 @@ body {
 }
 
 .lesson-header h2 {
-  font-size: 28px;
+  font-size: 26px;
   color: var(--primary);
   line-height: 1.25;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .lesson-lead {
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: 15px;
+}
+
+/* Главные вкладки модуля */
+.tabs-bar {
+  display: flex;
+  gap: 8px;
+  background: var(--bg-card);
+  padding: 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+  overflow-x: auto;
+  position: sticky;
+  top: 12px;
+  z-index: 30;
+}
+
+.tab-btn {
+  flex: 1;
+  min-width: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.tab-btn:hover {
+  background: var(--bg-blueprint);
+  color: var(--primary);
+}
+
+.tab-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 76, 129, 0.22);
+}
+
+.tab-badge {
+  font-size: 12px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.tab-btn.active .tab-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* Подвкладки внутри Теории */
+.subtabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.subtab-btn {
+  padding: 8px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.subtab-btn:hover {
+  border-color: var(--primary-bright);
+  color: var(--primary);
+}
+
+.subtab-btn.active {
+  background: var(--primary-light);
+  border-color: var(--primary-bright);
+  color: var(--primary);
+}
+
+/* Нижняя навигация между вкладками */
+.tab-footer-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-tab-nav {
+  padding: 11px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--primary-bright);
+  background: #ffffff;
+  color: var(--primary-bright);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-tab-nav:hover {
+  background: var(--primary-light);
+}
+
+.btn-tab-nav.primary {
+  background: var(--primary-bright);
+  color: #ffffff;
+}
+
+.btn-tab-nav.primary:hover {
+  background: var(--primary);
 }
 
 /* Карточки теории */
@@ -280,7 +407,7 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 28px 32px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   box-shadow: var(--shadow);
 }
 
@@ -381,13 +508,57 @@ body {
   color: var(--primary);
 }
 
+/* Карточки разобранных примеров задач */
+.example-box {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-blueprint);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.example-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.example-badge {
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.example-title {
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 16px;
+}
+
+.example-condition {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+.example-solution {
+  font-size: 15px;
+}
+
 /* Интерактивные эпюры */
 .diagram-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 24px 28px;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
   box-shadow: var(--shadow);
 }
 
@@ -685,11 +856,15 @@ body {
     box-shadow: 8px 0 24px rgba(0, 0, 0, 0.2);
   }
 
+  .tabs-bar {
+    top: 52px;
+  }
+
   .content-container {
-    padding: 20px 16px 60px;
+    padding: 18px 14px 60px;
   }
 
   .theory-card, .diagram-card, .quiz-card, .lesson-header {
-    padding: 20px 18px;
+    padding: 20px 16px;
   }
 }
