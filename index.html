@@ -1,1 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Начертательная геометрия — Интерактивный курс | ERORI98</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Боковая навигация -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-badge">ERORI98 // CAD LAB</div>
+        <h1 class="site-title">Начертательная геометрия</h1>
+        <p class="site-subtitle">Курс с нуля: теория, эпюры, тесты</p>
+      </div>
 
+      <div class="progress-box">
+        <div class="progress-label">
+          <span>Прогресс курса</span>
+          <span id="overall-progress-text">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="overall-progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <nav class="module-nav" id="module-nav">
+        <!-- Список модулей подгружается автоматически -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-reset-progress" id="reset-progress-btn" title="Сбросить сохранённый прогресс">
+          Сбросить прогресс
+        </button>
+      </div>
+    </aside>
+
+    <!-- Основная рабочая область -->
+    <main class="main-content">
+      <header class="mobile-topbar">
+        <button class="menu-toggle" id="menu-toggle">☰ Темы</button>
+        <span class="mobile-brand">ERORI98 // Начерталка</span>
+      </header>
+
+      <div class="content-container" id="lesson-container">
+        <!-- Контент активного модуля рендерится из JS -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Движок отрисовки эпюров -->
+  <script src="js/draw-engine.js"></script>
+
+  <!-- Модули курса (новые уроки просто добавляем сюда новой строкой) -->
+  <script src="lessons/module1.js"></script>
+
+  <!-- Основная логика приложения -->
+  <script src="js/app.js"></script>
+</body>
+</html>
